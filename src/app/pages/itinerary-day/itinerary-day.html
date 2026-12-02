@@ -1,0 +1,255 @@
+<div
+  class="bg-stone-50 font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50"
+>
+  <!-- Main Read / Delete Table View (Mapped to IItineraryRes.Result[]) -->
+  <main class="mx-auto max-w-6xl px-6 py-14">
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end"
+    >
+      <div>
+        <p class="text-xs font-medium tracking-widest text-stone-400 uppercase">Route Schedule</p>
+        <h1 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Itinerary Days</h1>
+        <p class="mt-1 text-sm text-stone-500">
+          Organize day-by-day activities, meal inclusions, and route photography per tour package.
+        </p>
+      </div>
+      <button
+        (click)="toggle()"
+        type="button"
+        class="btn btn-primary btn-sm self-start sm:self-auto"
+      >
+        + New Itinerary Day
+      </button>
+    </div>
+
+    <!-- Itinerary Days Table -->
+    <div class="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead
+            class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            <tr>
+              <th class="px-6 py-3.5">Day</th>
+              <th class="px-6 py-3.5">Activity &amp; Description</th>
+              <th class="px-6 py-3.5">Tour Package</th>
+              <th class="px-6 py-3.5">Meals Included</th>
+              <th class="px-6 py-3.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            @for (days of dayService.loadItinenaryDays(); track $index) {
+              <!-- Row 1 (With MediaUrl) -->
+              <tr class="transition-colors hover:bg-stone-50/70">
+                <td class="px-6 py-6 w-3">
+                  <span
+                    class="inline-flex rounded-full bg-stone-900 p-2 text-center text-xs font-medium text-stone-50"
+                  >
+                    Day {{ days.DayNumber }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3.5">
+                    <img
+                      [src]="days.MediaUrl"
+                      [alt]="days.Title"
+                      class="size-12 shrink-0 rounded-lg bg-stone-200 object-cover"
+                    />
+                    <div>
+                      <p class="font-medium text-stone-900">
+                        {{ days.Title }}
+                      </p>
+                      <p class="line-clamp-1 max-w-sm text-xs text-stone-500">
+                        {{ days.Description }}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-xs">
+                  <p class="font-medium text-stone-900">{{ days.TourPackage.Title }}</p>
+                  <p class="text-stone-400">
+                    {{ days.TourPackage.DurationDays }} Days · {{ days.TourPackage.Category }}
+                  </p>
+                </td>
+                <td class="px-6 py-4">
+                  <span
+                    class="inline-flex rounded-md border border-stone-200 bg-stone-50 px-2.5 py-1 text-xs font-medium text-stone-700"
+                  >
+                    {{ days.MealsIncluded }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <button (click)="edit(days)" type="button" class="btn btn-secondary btn-sm">
+                      Edit
+                    </button>
+                    <button (click)="delete(days.Id)" type="button" class="btn btn-danger btn-sm">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- POPUP MODAL: CREATE & UPDATE (Mapped to IItineraryReq)                -->
+  <!-- Toggle visibility in Angular with @if (isItineraryModalOpen())        -->
+  <!-- ===================================================================== -->
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="itinerary-modal-title"
+    [style.display]="modal() ? 'flex' : 'none'"
+    class="fixed inset-0 z-50 items-center justify-center bg-stone-950/40 p-4 backdrop-blur-xs"
+  >
+    <!-- Modal Card -->
+    <div
+      class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+        <div>
+          <h2
+            id="itinerary-modal-title"
+            class="mt-1 text-xl font-light tracking-tight text-stone-900"
+          >
+            Itinerary Day Details
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Close modal"
+          (click)="cancel()"
+          class="btn btn-ghost btn-icon text-stone-400 hover:text-stone-900"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form (submit)="upsert($event)" novalidate class="mt-6 space-y-4">
+        <!-- TourPackageId & DayNumber -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label
+              for="itin-package"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Tour Package
+            </label>
+            <select
+              id="itin-package"
+              [value]="dayModel().TourPackageId"
+              (change)="updateTourPackageId($event)"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option value="0">---select tour package---</option>
+              @for (pkg of tourPackageService.loadTourPackages(); track $index) {
+                <option [value]="pkg.Id">{{ pkg.Title }}</option>
+              }
+            </select>
+            <app-error-message [control]="dayForm.TourPackageId()" />
+          </div>
+
+          <div>
+            <label
+              for="itin-day"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Day Number
+            </label>
+            <input
+              id="itin-day"
+              [formField]="dayForm.DayNumber"
+              type="number"
+              placeholder="1"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div>
+          <label
+            for="itin-title"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Day Title
+          </label>
+          <input
+            id="itin-title"
+            [formField]="dayForm.Title"
+            type="text"
+            placeholder="Arrival in Kyoto & Gion Evening Walk"
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="dayForm.Title()" />
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label
+            for="itin-description"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Description
+          </label>
+          <textarea
+            id="itin-description"
+            [formField]="dayForm.Description"
+            rows="3"
+            placeholder="Detailed schedule, transfers, and highlights for this day..."
+            class="mt-1.5 w-full resize-none rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          ></textarea>
+          <app-error-message [control]="dayForm.Description()" />
+        </div>
+
+        <!-- MealsIncluded & MediaUrl -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="itin-meals"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Meals Included
+            </label>
+            <input
+              id="itin-meals"
+              [formField]="dayForm.MealsIncluded"
+              type="text"
+              placeholder="Breakfast, Dinner"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              for="itin-media"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Media URL (Optional)
+            </label>
+            <input
+              id="itin-media"
+              [formField]="dayForm.MediaUrl"
+              type="url"
+              placeholder="https://images.unsplash.com/..."
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="flex items-center justify-end gap-3 border-t border-stone-100 pt-5">
+          <button (click)="cancel()" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Itinerary Day</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

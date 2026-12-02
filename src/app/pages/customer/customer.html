@@ -1,0 +1,263 @@
+<div
+  class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50"
+>
+  <!-- Two-Column Side-by-Side Grid -->
+  <div class="mt-8 grid ">
+    <section class="flex flex-col rounded-2xl border border-stone-200 bg-white">
+      <!-- Section Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 p-6">
+        <div>
+          <p class="text-[11px] font-medium tracking-widest text-stone-400 uppercase">· Accounts</p>
+          <h2 class="mt-1 text-lg font-medium text-stone-900">Platform Users</h2>
+        </div>
+        <button (click)="toggleUserModal()" type="button" class="btn btn-primary btn-sm">
+          + New User
+        </button>
+      </div>
+
+      <!-- Users Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead
+            class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            <tr>
+              <th class="px-5 py-3">User</th>
+              <th class="px-5 py-3">Role</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            @for (users of customerService.loadUsers(); track $index) {
+              <!-- User Row 1 -->
+              <tr class="transition-colors hover:bg-stone-50/70">
+                <td class="px-5 py-3.5">
+                  <p class="font-medium text-stone-900">{{ users.FullName }}</p>
+                  <p class="text-xs text-stone-500">{{ users.Email }}</p>
+                  <p class="mt-0.5 text-[11px] text-stone-400">
+                    Joined {{ users.CreatedAt | date: 'short' }}
+                  </p>
+                </td>
+                <td class="px-5 py-3.5">
+                  <span
+                    class="inline-flex rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700"
+                  >
+                    {{ users.Role }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5">
+                  <span
+                    [class]="
+                      users.IsActive
+                        ? 'inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                        : 'inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                    "
+                  >
+                    {{ users.IsActive ? 'Active' : 'InActive' }}
+                  </span>
+                </td>
+                <td class="px-5 py-3.5 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button (click)="edit(users)" type="button" class="btn btn-secondary btn-sm">
+                      Edit
+                    </button>
+                    <button (click)="delete(users.Id)" type="button" class="btn btn-danger btn-sm">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="user-modal-title"
+    [style.display]="isUserModal() ? 'flex' : 'none'"
+    class="fixed inset-0 z-50 items-center justify-center bg-stone-950/40 p-4 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8">
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+        <div>
+          <h2 id="user-modal-title" class="mt-1 text-xl font-light tracking-tight text-stone-900">
+            User Details
+          </h2>
+        </div>
+        <button
+          (click)="cancelUser()"
+          type="button"
+          aria-label="Close modal"
+          class="btn btn-ghost btn-icon text-stone-400 hover:text-stone-900"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form (submit)="upsert($event)" novalidate class="mt-6 space-y-4">
+        <!-- FullName -->
+        @if (!isUserEditMode()) {
+          <div>
+            <label
+              for="user-fullname"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Full Name
+            </label>
+            <input
+              id="user-fullname"
+              [formField]="userForm.FullName"
+              type="text"
+              placeholder="Jane Wilde"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="userForm.FullName()" />
+          </div>
+        } @else {
+          <div>
+            <label
+              for="user-fullname"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Full Name
+            </label>
+            <input
+              id="user-fullname"
+              [formField]="userFormUpdate.FullName"
+              type="text"
+              placeholder="Jane Wilde"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="userForm.FullName()" />
+          </div>
+        }
+
+        <!-- Email -->
+        @if (!isUserEditMode()) {
+          <div>
+            <label
+              for="user-email"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Email
+            </label>
+            <input
+              id="user-email"
+              [formField]="userForm.Email"
+              type="email"
+              placeholder="jane@wilde.com"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="userForm.Email()" />
+          </div>
+        } @else {
+          <div>
+            <label
+              for="user-email"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Email
+            </label>
+            <input
+              id="user-email"
+              [formField]="userFormUpdate.Email"
+              type="email"
+              placeholder="jane@wilde.com"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="userForm.Email()" />
+          </div>
+        }
+
+        <!-- PasswordHash & Role -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          @if (!isUserEditMode()) {
+            <div>
+              <label
+                for="user-password"
+                class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+              >
+                Password
+              </label>
+              <input
+                id="user-password"
+                [formField]="userForm.PasswordHash"
+                type="password"
+                placeholder="••••••••"
+                class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+              />
+              <app-error-message [control]="userForm.PasswordHash()" />
+            </div>
+          }
+
+          @if (isUserEditMode()) {
+            <div>
+              <label
+                for="user-role"
+                class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+              >
+                Role
+              </label>
+              <select
+                id="user-role"
+                [formField]="userFormUpdate.Role"
+                class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+              >
+                <option selected disabled value="">---select role---</option>
+                <option value="Customer">Customer</option>
+                <option value="Employee">Partner</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+          }
+        </div>
+
+        <!-- IsActive -->
+        @if (!isUserEditMode()) {
+          <div class="rounded-xl border border-stone-100 bg-stone-50/60 px-4 py-3">
+            <label
+              for="user-active"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+            >
+              <input
+                id="user-active"
+                [formField]="userForm.IsActive"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Active Account</span>
+            </label>
+          </div>
+        } @else {
+          <div class="rounded-xl border border-stone-100 bg-stone-50/60 px-4 py-3">
+            <label
+              for="user-active"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+            >
+              <input
+                id="user-active"
+                [formField]="userFormUpdate.IsActive"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Active Account</span>
+            </label>
+          </div>
+        }
+
+        <div class="flex items-center justify-end gap-3 border-t border-stone-100 pt-5">
+          <button (click)="cancelUser()" type="button" class="btn btn-secondary btn-sm">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            {{ isUserEditMode() ? 'Update' : 'Create' }} User
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

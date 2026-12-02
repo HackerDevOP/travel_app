@@ -1,4 +1,4 @@
-import { required, schema } from '@angular/forms/signals';
+import { email, minLength, required, schema } from '@angular/forms/signals';
 
 export interface IEnquiryRes {
   Status: boolean;
@@ -7,19 +7,21 @@ export interface IEnquiryRes {
 }
 
 export interface Result {
-  Id: number;
-  DestinationId: number;
-  TourPackageId: number;
-  FullName: string;
-  Email: string;
-  Phone: string;
-  TravelDate: string;
-  TravelersCount: number;
-  Notes: string;
-  Status: string;
-  CreatedAt: string;
-  Destination: Destination;
-  TourPackage: TourPackage;
+  Id: number
+  UserId: number
+  DestinationId: number
+  TourPackageId: number
+  FullName: string
+  Email: string
+  Phone: string
+  TravelDate: string
+  TravelersCount: number
+  Notes: string
+  Status: string
+  CreatedAt: string
+  Destination: Destination
+  TourPackage: TourPackage
+  User: any
 }
 
 export interface Destination {
@@ -67,15 +69,16 @@ export interface TourPackage {
 }
 
 export interface IEnquiryCreate {
-  Id: number;
-  DestinationId: number;
-  TourPackageId: number;
-  FullName: string;
-  Email: string;
-  Phone: string;
-  TravelDate: string;
-  TravelersCount: number;
-  Notes: string;
+  Id: number
+  UserId: number
+  DestinationId: number
+  TourPackageId: number
+  FullName: string
+  Email: string
+  Phone: string
+  TravelDate: string
+  TravelersCount: number
+  Notes: string
 }
 
 export interface IEnquiryUpdate extends IEnquiryCreate {
@@ -83,7 +86,7 @@ export interface IEnquiryUpdate extends IEnquiryCreate {
 }
 
 export const initEnquiry: IEnquiryUpdate = {
-  Status: '',
+  Status: 'new',
   Id: 0,
   DestinationId: 0,
   TourPackageId: 0,
@@ -93,11 +96,14 @@ export const initEnquiry: IEnquiryUpdate = {
   TravelDate: '',
   TravelersCount: 0,
   Notes: '',
+  UserId: 0
 };
 
 export const schemaEnquiry = schema<IEnquiryUpdate>((root) => {
   (required(root.FullName, { message: 'required' }),
     required(root.Email, { message: 'required' }),
     required(root.Phone, { message: 'required' }),
+    minLength(root.Phone,10, { message: 'minimum 10 digit required' }),
+    email(root.Email,{ message: 'valid e-mail required' }),
     required(root.Status, { message: 'required' }));
 });

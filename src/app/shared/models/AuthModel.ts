@@ -12,8 +12,8 @@ export interface IAuthReq {
 }
 
 export const initAuth: IAuthReq = {
-  Email: 'jane@wilde.com',
-  PasswordHash: '123456',
+  Email: '',
+  PasswordHash: '',
 };
 
 export const authSchema = schema<IAuthReq>((root) => {

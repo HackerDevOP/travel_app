@@ -1,0 +1,344 @@
+<div
+  class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50"
+>
+  <!-- Main Read / Delete Table View (Mapped to IDestinationRes.Result[]) -->
+  <main class="mx-auto max-w-6xl px-6 py-14">
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end"
+    >
+      <div>
+        <h1 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Destinations</h1>
+      </div>
+      <button
+        (click)="toggle()"
+        type="button"
+        class="btn btn-primary btn-sm self-start sm:self-auto"
+      >
+        + New Destination
+      </button>
+    </div>
+
+    <!-- Destinations Table -->
+    <div class="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead
+            class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            <tr>
+              <th class="px-6 py-3.5">Destination</th>
+              <th class="px-6 py-3.5">Hero Copy</th>
+              <th class="px-6 py-3.5">Page Sections</th>
+              <th class="px-6 py-3.5">Related Counts</th>
+              <th class="px-6 py-3.5">Status</th>
+              <th class="px-6 py-3.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-stone-100">
+            <!-- Row 1 -->
+            @for (dest of destinationService.loadDestinations(); track $index) {
+              <tr class="transition-colors hover:bg-stone-50/70">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3.5">
+                    <img
+                      [src]="dest.HeroMediaUrl"
+                      [alt]="dest.Name"
+                      class="size-12 shrink-0 rounded-lg bg-stone-200 object-cover"
+                    />
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <p class="font-medium text-stone-900">{{ dest.Name }}</p>
+                        <span
+                          class="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-500 uppercase"
+                        >
+                          {{ dest.HeroMediaType }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4">
+                  <p class="font-medium text-stone-900">{{ dest.HeroTitle }}</p>
+                  <p class="line-clamp-1 max-w-xs text-xs text-stone-500">
+                    {{ dest.HeroSubtitle }}
+                  </p>
+                </td>
+                <td class="px-6 py-4">
+                  <div class="flex flex-wrap gap-1">
+                    <span
+                      class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-700"
+                      >Filters : {{ dest.ShowFilters ? 'Live' : 'Offline' }}</span
+                    >
+                    <span
+                      class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-700"
+                      >Reviews : {{ dest.ShowReviews ? 'Live' : 'Offline' }}</span
+                    >
+                    <span
+                      class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-700"
+                      >Faqs : {{ dest.ShowFaqs ? 'Live' : 'Offline' }}</span
+                    >
+                    <span
+                      class="rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-[10px] font-medium text-stone-700"
+                      >EnquiryForm : {{ dest.ShowEnquiryForm ? 'Live' : 'Offline' }}</span
+                    >
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-xs text-stone-500">
+                  <ul class="text-stone-400">
+                    <li>{{ dest.TourPackages.length }} Packages</li>
+                    <li>{{ dest.Reviews.length }} Reviews</li>
+                    <li>{{ dest.Faqs.length }} FAQs</li>
+                    <li>{{ dest.Enquiries.length }} Enquiries</li>
+                  </ul>
+                </td>
+                <td class="px-6 py-4">
+                  <span
+                    [class]="
+                      dest.IsPublished
+                        ? 'inline-flex rounded-full bg-stone-900 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                        : 'inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                    "
+                  >
+                    {{ dest.IsPublished ? 'Published' : 'Pending' }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-right">
+                  <div class="inline-flex items-center gap-2">
+                    <button (click)="edit(dest)" type="button" class="btn btn-secondary btn-sm">
+                      Edit
+                    </button>
+                    <button (click)="delete(dest.Id)" type="button" class="btn btn-danger btn-sm">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- POPUP MODAL: CREATE & UPDATE (Mapped to IDestinationReq)              -->
+  <!-- Toggle visibility in Angular with @if (isModalOpen())                 -->
+  <!-- ===================================================================== -->
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="destination-modal-title"
+    [style.display]="model() ? 'flex' : 'none'"
+    class="fixed inset-0 z-50 items-center justify-center bg-stone-950/40 p-4 backdrop-blur-xs"
+  >
+    <!-- Modal Card -->
+    <div
+      class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+        <div>
+          <h2
+            id="destination-modal-title"
+            class="mt-1 text-xl font-light tracking-tight text-stone-900"
+          >
+            Destination Details
+          </h2>
+        </div>
+        <button
+          type="button"
+          (click)="cancel()"
+          aria-label="Close modal"
+          class="btn btn-ghost btn-icon text-stone-400 hover:text-stone-900"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form (submit)="upsert($event)" novalidate class="mt-6 space-y-4">
+        <!-- Name & HeroMediaType -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label
+              for="dest-name"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Destination Name
+            </label>
+            <input
+              id="dest-name"
+              [formField]="destinationForm.Name"
+              type="text"
+              placeholder="Japan"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="destinationForm.Name()" />
+          </div>
+        </div>
+
+        <!-- HeroTitle -->
+        <div>
+          <label
+            for="dest-hero-title"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Hero Title
+          </label>
+          <input
+            id="dest-hero-title"
+            [formField]="destinationForm.HeroTitle"
+            type="text"
+            placeholder="Quiet Craft & Island Minimalism"
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="destinationForm.HeroTitle()" />
+        </div>
+
+        <!-- HeroSubtitle -->
+        <div>
+          <label
+            for="dest-hero-subtitle"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Hero Subtitle
+          </label>
+          <textarea
+            id="dest-hero-subtitle"
+            [formField]="destinationForm.HeroSubtitle"
+            rows="2"
+            placeholder="Ancient temple gardens, tea houses, and Seto Inland Sea art islands."
+            class="mt-1.5 w-full resize-none rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          ></textarea>
+          <app-error-message [control]="destinationForm.HeroSubtitle()" />
+        </div>
+
+        <!-- HeroMediaUrl and Media type-->
+        <div class="flex gap-3">
+          <div class="">
+            <label
+              for="dest-media-type"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Media Type
+            </label>
+            <select
+              id="dest-media-type"
+              [formField]="destinationForm.HeroMediaType"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option selected disabled value="">---select media type---</option>
+              <option selected value="image">Image</option>
+              <option value="video">Video</option>
+            </select>
+            <app-error-message [control]="destinationForm.HeroMediaType()" />
+          </div>
+          <div class="w-full">
+            <label
+              for="dest-hero-media-url"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Hero Media URL
+            </label>
+            <input
+              id="dest-hero-media-url"
+              [formField]="destinationForm.HeroMediaUrl"
+              type="url"
+              placeholder="https://images.unsplash.com/..."
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="destinationForm.HeroMediaUrl()" />
+          </div>
+        </div>
+
+        <!-- Section Visibility Flags (ShowFilters, ShowReviews, ShowFaqs, ShowEnquiryForm) -->
+        <div class="space-y-3 rounded-xl border border-stone-200/80 bg-stone-50/60 p-4">
+          <p class="text-[11px] font-medium tracking-wider text-stone-400 uppercase">
+            Page Modules &amp; Visibility
+          </p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label
+              for="dest-show-filters"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+            >
+              <input
+                id="dest-show-filters"
+                [formField]="destinationForm.ShowFilters"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Show Package Filters</span>
+              <app-error-message [control]="destinationForm.ShowFilters()" />
+            </label>
+
+            <label
+              for="dest-show-reviews"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+            >
+              <input
+                id="dest-show-reviews"
+                [formField]="destinationForm.ShowReviews"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Show Traveler Reviews</span>
+              <app-error-message [control]="destinationForm.ShowReviews()" />
+            </label>
+
+            <label
+              for="dest-show-faqs"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+            >
+              <input
+                id="dest-show-faqs"
+                [formField]="destinationForm.ShowFaqs"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Show Destination FAQs</span>
+              <app-error-message [control]="destinationForm.ShowFaqs()" />
+            </label>
+
+            <label
+              for="dest-show-enquiry"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+            >
+              <input
+                id="dest-show-enquiry"
+                [formField]="destinationForm.ShowEnquiryForm"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Show Enquiry Form</span>
+              <app-error-message [control]="destinationForm.ShowEnquiryForm()" />
+            </label>
+          </div>
+
+          <div class="border-t border-stone-200/70 pt-3">
+            <label
+              for="dest-is-published"
+              class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-900"
+            >
+              <input
+                id="dest-is-published"
+                [formField]="destinationForm.IsPublished"
+                type="checkbox"
+                class="size-4 rounded border-stone-300 accent-stone-900"
+              />
+              <span>Publish Destination Live</span>
+              <app-error-message [control]="destinationForm.IsPublished()" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="flex items-center justify-end gap-3 border-t border-stone-100 pt-5">
+          <button (click)="cancel()" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            {{ isEdit() ? 'Update' : 'Save' }} Destination
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

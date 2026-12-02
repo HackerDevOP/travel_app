@@ -1,0 +1,477 @@
+<div
+  class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50"
+>
+  <main class="mx-auto max-w-6xl px-6 py-6">
+    @if (loggedUser()?.role !== 'Customer') {
+      <div
+        class="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end"
+      >
+        <div>
+          <h1 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Tour Packages</h1>
+        </div>
+        <button
+          (click)="toggle()"
+          type="button"
+          class="btn btn-primary btn-sm self-start sm:self-auto"
+        >
+          + New Tour Package
+        </button>
+      </div>
+
+      <!-- Packages Table -->
+      <div class="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead
+              class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              <tr>
+                <th class="px-6 py-3.5">Package</th>
+                <th class="px-6 py-3.5">Category &amp; Partner</th>
+                <th class="px-6 py-3.5">Duration &amp; Price</th>
+                <th class="px-6 py-3.5">Visibility</th>
+                <th class="px-6 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              <!-- Row 1 -->
+              @for (tour of tourService.loadTourPackages(); track $index) {
+                <tr class="transition-colors hover:bg-stone-50/70">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3.5">
+                      <img
+                        [src]="tour.CoverImageUrl"
+                        [alt]="tour.Slug"
+                        class="size-12 shrink-0 rounded-lg bg-stone-200 object-cover"
+                      />
+                      <div>
+                        <p class="text-[11px] tracking-wider text-stone-400 uppercase">
+                          {{ tour.Destination.Name }}
+                        </p>
+                        <p class="font-medium text-stone-900">{{ tour.Title }}</p>
+                        <p class="line-clamp-1 max-w-xs text-xs text-stone-500">
+                          {{ tour.Highlights }}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-xs">
+                    <span
+                      class="inline-flex rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 font-medium text-stone-700"
+                    >
+                      {{ tour.Category }}
+                    </span>
+                    <p class="mt-1 text-stone-500">{{ tour.Partner.CompanyName }}</p>
+                  </td>
+                  <td class="px-6 py-4 text-xs">
+                    <p class="font-medium text-stone-900">{{ tour.Currency }} {{ tour.Price }}</p>
+                    <p class="text-stone-400">{{ tour.DurationDays }} Days</p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="flex flex-wrap gap-1.5">
+                      <span
+                        [class]="
+                          tour.IsPublished
+                            ? 'inline-flex rounded-full bg-stone-900 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                            : 'inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-medium text-white'
+                        "
+                      >
+                        {{ tour.IsPublished ? 'Published' : 'Not Published' }}
+                      </span>
+                      <span
+                        [class]="
+                          tour.IsFeatured
+                            ? 'inline-flex rounded-full bg-stone-900 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                            : 'inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-medium text-white'
+                        "
+                      >
+                        {{ tour.IsFeatured ? 'Featured' : 'Not Featured' }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button (click)="edit(tour)" type="button" class="btn btn-secondary btn-sm">
+                        Edit
+                      </button>
+                      <button (click)="delete(tour.Id)" type="button" class="btn btn-danger btn-sm">
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </main>
+
+  @if (loggedUser()?.role === 'Customer') {
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-3 pb-10">
+      <!-- Tour Package Card (Mapped from Result) -->
+      @for (tour of tourService.loadTourPackages(); track $index) {
+        <article class="group flex flex-col">
+          <!-- CoverImageUrl -->
+          <div class="relative aspect-4/5 overflow-hidden rounded-xl bg-stone-200">
+            <img
+              [src]="tour.CoverImageUrl"
+              [alt]="tour.Title"
+              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+
+            <!-- Category & IsFeatured -->
+            <div class="absolute top-3 left-3 flex items-center gap-1.5">
+              <span
+                class="rounded-full bg-stone-50/90 px-2.5 py-1 text-[11px] font-medium text-stone-800 backdrop-blur-xs"
+              >
+                {{ tour.Category }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Destination.Name & Rating (from Reviews) -->
+          <div class="mt-4 flex items-center justify-between text-xs text-stone-400">
+            <span class="tracking-wider uppercase">{{ tour.Destination.Name }}</span>
+            <span class="flex items-center gap-1 text-stone-600">
+              <!-- <span class="text-stone-400">({{tour.Reviews.length}})</span> -->
+            </span>
+          </div>
+
+          <!-- Title & Price + Currency -->
+          <div class="mt-1.5 flex items-baseline justify-between gap-4">
+            <h3
+              class="text-base font-medium text-stone-900 transition-colors line-clamp-1 group-hover:text-stone-600"
+            >
+              <a [routerLink]="['/packages', tour.Slug]">{{ tour.Title }}</a>
+            </h3>
+            <span class="shrink-0 text-sm font-medium text-stone-900"
+              >{{ tour.Currency }} {{ tour.Price | currency: 'INR' }}</span
+            >
+          </div>
+
+          <!-- DurationDays & Summary -->
+          <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-stone-500">
+            {{ tour.Summary }}
+          </p>
+
+          <!-- Highlights -->
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            @for (highlights of tour.Highlights; track $index) {
+              <span
+                class="rounded-md border border-stone-200 bg-white px-2 py-0.5 text-[11px] text-stone-600"
+              >
+                {{ highlights }}
+              </span>
+            }
+          </div>
+
+          <!-- Partner.CompanyName & Action -->
+          <div
+            class="mt-5 flex items-center justify-between border-t border-stone-200/80 pt-3 text-xs"
+          >
+            <span class="text-stone-400"
+              >by <span class="text-stone-600">{{ tour.Partner.CompanyName }}</span></span
+            >
+            <a
+              [routerLink]="['/packages', tour.Slug]"
+              class="font-medium text-stone-900 transition-transform group-hover:translate-x-0.5"
+            >
+              View Details →
+            </a>
+          </div>
+        </article>
+      } @empty {
+        <app-empty-state pageDetails="tour" />
+      }
+    </div>
+  }
+
+  <!-- ===================================================================== -->
+  <!-- POPUP MODAL: CREATE & UPDATE (Mapped to ITourPackageReq)              -->
+  <!-- Toggle visibility in Angular with @if (isModalOpen())                 -->
+  <!-- ===================================================================== -->
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="package-modal-title"
+    [style.display]="model() ? 'flex' : 'none'"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/40 p-4 backdrop-blur-xs"
+  >
+    <!-- Modal Card -->
+    <div
+      class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+        <div>
+          <h2
+            id="package-modal-title"
+            class="mt-1 text-xl font-light tracking-tight text-stone-900"
+          >
+            Tour Package Details
+          </h2>
+        </div>
+        <button
+          type="button"
+          aria-label="Close modal"
+          (click)="cancel()"
+          class="btn btn-ghost btn-icon text-stone-400 hover:text-stone-900"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form (submit)="upsert($event)" novalidate class="mt-6 space-y-4">
+        <!-- Title -->
+        <div>
+          <label
+            for="pkg-title"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Package Title
+          </label>
+          <input
+            id="pkg-title"
+            [formField]="tourForm.Title"
+            type="text"
+            placeholder="Kyoto & Naoshima Art Trail"
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="tourForm.Title()" />
+        </div>
+
+        <!-- DestinationId, PartnerId & Category -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              for="pkg-destination"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Destination
+            </label>
+            <select
+              id="pkg-destination"
+              [value]="tourModel().DestinationId"
+              (change)="updateDestinationId($event)"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option selected disabled value="0">--Select Destination---</option>
+              @for (dest of destinationService.loadDestinations(); track $index) {
+                <option [value]="dest.Id">{{ dest.Name }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label
+              for="pkg-partner"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Partner
+            </label>
+            <select
+              id="pkg-partner"
+              [value]="tourModel().PartnerId"
+              (change)="updatePartnerId($event)"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option selected disabled value="0">---Select Partner---</option>
+              @for (partner of partnerService.loadPartners(); track $index) {
+                <option [value]="partner.Id">{{ partner.CompanyName }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label
+              for="pkg-category"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Category
+            </label>
+            <input
+              id="pkg-category"
+              [formField]="tourForm.Category"
+              type="text"
+              placeholder="Culture, Alpine, Culinary..."
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="tourForm.Category()" />
+          </div>
+        </div>
+
+        <!-- Price, Currency & DurationDays -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              for="pkg-price"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Price
+            </label>
+            <input
+              id="pkg-price"
+              [formField]="tourForm.Price"
+              type="number"
+              step="0.01"
+              placeholder="3400"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              for="pkg-currency"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Currency
+            </label>
+            <select
+              [formField]="tourForm.Currency"
+              id="pkg-currency"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option value="USD">USD</option>
+              <option value="INR">INR</option>
+            </select>
+            <app-error-message [control]="tourForm.Currency()" />
+          </div>
+
+          <div>
+            <label
+              for="pkg-duration"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Duration (Days)
+            </label>
+            <input
+              id="pkg-duration"
+              [formField]="tourForm.DurationDays"
+              type="number"
+              placeholder="9"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- CoverImageUrl -->
+        <div>
+          <label
+            for="pkg-cover"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Cover Image URL
+          </label>
+          <input
+            id="pkg-cover"
+            [formField]="tourForm.CoverImageUrl"
+            type="url"
+            placeholder="https://images.unsplash.com/..."
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="tourForm.CoverImageUrl()" />
+        </div>
+
+        <!-- Summary -->
+        <div>
+          <label
+            for="pkg-summary"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Summary
+          </label>
+          <textarea
+            id="pkg-summary"
+            [formField]="tourForm.Summary"
+            rows="3"
+            placeholder="Concise overview of the itinerary, atmosphere, and key stops..."
+            class="mt-1.5 w-full resize-none rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Highlights (string[]) -->
+        <div>
+          <label
+            for="pkg-highlight-input"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Highlights (Array)
+          </label>
+          <div class="mt-1.5 flex gap-2">
+            <input
+              id="pkg-highlight-input"
+              [value]="highlightInput()"
+              (input)="updateHighlightInput($event)"
+              type="text"
+              placeholder="Add highlight (e.g., Private tea ceremony)..."
+              class="w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <button type="button" (click)="addHighlight()" class="btn btn-soft btn-sm shrink-0">
+              Add
+            </button>
+            <app-error-message [control]="tourForm.Highlights()" />
+          </div>
+
+          <!-- Highlight Chips -->
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            @for (highlight of tourModel().Highlights; track $index) {
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs text-stone-700"
+              >
+                <span>{{ highlight }}</span>
+                <button
+                  type="button"
+                  aria-label="Remove highlight"
+                  (click)="removeHighlight($index)"
+                  class="text-stone-400 hover:text-stone-900"
+                >
+                  ✕
+                </button>
+              </span>
+            }
+          </div>
+        </div>
+
+        <!-- IsFeatured & IsPublished Toggles -->
+        <div
+          class="flex flex-wrap items-center gap-6 rounded-xl border border-stone-100 bg-stone-50/60 px-4 py-3"
+        >
+          <label
+            for="pkg-featured"
+            class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+          >
+            <input
+              id="pkg-featured"
+              [formField]="tourForm.IsFeatured"
+              type="checkbox"
+              class="size-4 rounded border-stone-300 accent-stone-900"
+            />
+            <span>Feature on Landing Page</span>
+          </label>
+
+          <label
+            for="pkg-published"
+            class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+          >
+            <input
+              id="pkg-published"
+              [formField]="tourForm.IsPublished"
+              type="checkbox"
+              class="size-4 rounded border-stone-300 accent-stone-900"
+            />
+            <span>Publish Immediately</span>
+          </label>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="flex items-center justify-end gap-3 border-t border-stone-100 pt-5">
+          <button (click)="cancel()" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Package</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

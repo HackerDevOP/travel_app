@@ -12,7 +12,7 @@ export interface Result {
   DayNumber: number;
   Title: string;
   Description: string;
-  MediaUrl?: string;
+  MediaUrl: string;
   MealsIncluded: string;
   TourPackage: TourPackage;
 }

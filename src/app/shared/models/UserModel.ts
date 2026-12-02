@@ -1,4 +1,4 @@
-import { required, schema } from '@angular/forms/signals';
+import { email, minLength, required, schema } from '@angular/forms/signals';
 
 export interface IUserRes {
   Status: boolean;
@@ -23,7 +23,7 @@ export interface IUserCreate {
   IsActive: boolean;
 }
 
-export interface IUserUpdate extends IUserCreate {
+export interface IUserUpdate extends Omit<IUserCreate, 'PasswordHash'>{
   Role: string;
 }
 
@@ -32,8 +32,7 @@ export const initUserUpdate: IUserUpdate = {
   Id: 0,
   FullName: '',
   Email: '',
-  PasswordHash: '',
-  IsActive: false,
+  IsActive: false
 };
 
 export const initUser: IUserCreate = {
@@ -47,5 +46,7 @@ export const initUser: IUserCreate = {
 export const schemaUser = schema<IUserCreate>((root) => {
   (required(root.FullName, { message: 'required' }),
     required(root.Email, { message: 'required' }),
+    email(root.Email, { message: 'please enter valid email.' }),
+    minLength(root.PasswordHash,6, { message: 'minimum 6 characters required' }),
     required(root.PasswordHash, { message: 'required' }));
 });

@@ -1,0 +1,227 @@
+<div
+  class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50"
+>
+  <!-- Main Side-by-Side Workspace (Users Left · Partners Right) -->
+    <!-- Two-Column Side-by-Side Grid -->
+    <div class="mt-8 grid">
+      <!-- =================================================================== -->
+      <!-- RIGHT COLUMN: PARTNERS MANAGEMENT (IPartnerRes / IPartnerReq)       -->
+      <!-- =================================================================== -->
+      <section class="flex flex-col rounded-2xl border border-stone-200 bg-white">
+        <!-- Section Header -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 p-6"
+        >
+          <div>
+            <p class="text-[11px] font-medium tracking-widest text-stone-400 uppercase">
+              · Operators
+            </p>
+            <h2 class="mt-1 text-lg font-medium text-stone-900">Tour Partners</h2>
+          </div>
+          <button (click)="togglePartnerModal()" type="button" class="btn btn-primary btn-sm">
+            + New Partner
+          </button>
+        </div>
+
+        <!-- Partners Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead
+              class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              <tr>
+                <th class="px-5 py-3">Company &amp; Contact</th>
+                <th class="px-5 py-3">Packages</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              @for (partners of partnerService.loadPartners(); track $index) {
+                <!-- Partner Row 1 -->
+                <tr class="transition-colors hover:bg-stone-50/70">
+                  <td class="px-5 py-3.5">
+                    <p class="font-medium text-stone-900">{{ partners.CompanyName }}</p>
+                    <p class="text-xs text-stone-600">
+                      {{ partners.ContactName }} · {{ partners.Email }}
+                    </p>
+                    <p class="mt-0.5 text-[11px] text-stone-400">Added {{ partners.CreatedAt|date:'short'}}</p>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <span
+                      class="inline-flex rounded-md border border-stone-200 bg-stone-50 px-2 py-0.5 text-xs font-medium text-stone-700"
+                    >
+                      {{ partners.TourPackages.length }} Packages
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <span
+                      [class]="
+                        partners.IsActive
+                          ? 'inline-flex rounded-full bg-stone-900 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                          : 'inline-flex rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-medium text-stone-50'
+                      "
+                    >
+                      {{ partners.IsActive ? 'Active' : 'InActive' }}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 text-right">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button
+                        (click)="editPartner(partners)"
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        (click)="deletePartner(partners.Id)"
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  <!-- ===================================================================== -->
+  <!-- POPUP MODAL 2: PARTNER CREATE / UPDATE (Mapped to IPartnerReq)        -->
+  <!-- Toggle in Angular with @if (isPartnerModalOpen())                     -->
+  <!-- ===================================================================== -->
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="partner-modal-title"
+    [style.display]="isPartnerModal() ? 'flex' : 'none'"
+    class="fixed inset-0 z-50 items-center justify-center bg-stone-950/40 p-4 backdrop-blur-xs"
+  >
+    <div class="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8">
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+        <div>
+          <h2
+            id="partner-modal-title"
+            class="mt-1 text-xl font-light tracking-tight text-stone-900"
+          >
+            Partner Details
+          </h2>
+        </div>
+        <button
+          (click)="cancelPartner()"
+          type="button"
+          aria-label="Close modal"
+          class="btn btn-ghost btn-icon text-stone-400 hover:text-stone-900"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form (submit)="upsertPartner($event)" novalidate class="mt-6 space-y-4">
+        <!-- CompanyName -->
+        <div>
+          <label
+            for="partner-company"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Company Name
+          </label>
+          <input
+            id="partner-company"
+            [formField]="partnerForm.CompanyName"
+            type="text"
+            placeholder="Kansai Atelier"
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="partnerForm.CompanyName()" />
+        </div>
+
+        <!-- ContactName -->
+        <div>
+          <label
+            for="partner-contact"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Contact Name
+          </label>
+          <input
+            id="partner-contact"
+            [formField]="partnerForm.ContactName"
+            type="text"
+            placeholder="Kenji Takahashi"
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="partnerForm.ContactName()" />
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label
+            for="partner-email"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Email
+          </label>
+          <input
+            id="partner-email"
+            [formField]="partnerForm.Email"
+            type="email"
+            placeholder="kenji@kansaiatelier.jp"
+            class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          />
+          <app-error-message [control]="partnerForm.Email()" />
+        </div>
+
+        <!-- PasswordHash -->
+        @if (true) {
+          <div>
+            <label
+              for="partner-password"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Password
+            </label>
+            <input
+              id="partner-password"
+              [formField]="partnerForm.PasswordHash"
+              type="password"
+              placeholder="use if want to change password."
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="partnerForm.PasswordHash()" />
+          </div>
+        }
+
+        <!-- IsActive -->
+        <div class="rounded-xl border border-stone-100 bg-stone-50/60 px-4 py-3">
+          <label
+            for="partner-active"
+            class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-stone-700"
+          >
+            <input
+              id="partner-active"
+              [formField]="partnerForm.IsActive"
+              type="checkbox"
+              class="size-4 rounded border-stone-300 accent-stone-900"
+            />
+            <span>Active Partner Account</span>
+          </label>
+          <app-error-message [control]="partnerForm.IsActive()" />
+        </div>
+
+        <div class="flex items-center justify-end gap-3 border-t border-stone-100 pt-5">
+          <button (click)="cancelPartner()" type="button" class="btn btn-secondary btn-sm">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            {{ isPartnerEditMode() ? 'Update' : 'Save' }} Partner
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,325 @@
+<div
+  class="min-h-screen bg-stone-50 font-sans text-stone-900 antialiased selection:bg-stone-900 selection:text-stone-50"
+>
+  <!-- Main Read / Delete Table View (Mapped to IEnquiryRes.Result[]) -->
+  <main class="mx-auto max-w-6xl px-6 py-14">
+    <div
+      class="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end"
+    >
+      <div>
+        <h1 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Enquiries</h1>
+      </div>
+      <button
+        (click)="toggleModel()"
+        type="button"
+        class="btn btn-primary btn-sm self-start sm:self-auto"
+      >
+        + New Enquiry
+      </button>
+    </div>
+
+    @if (loggedUser()?.role !== 'Customer') {
+      <!-- Read Table -->
+      <div class="mt-8 overflow-hidden rounded-2xl border border-stone-200 bg-white">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead
+              class="border-b border-stone-200 bg-stone-50/70 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              <tr>
+                <th class="px-6 py-3.5">Traveler</th>
+                <th class="px-6 py-3.5">Destination &amp; Package</th>
+                <th class="px-6 py-3.5">Date &amp; Pax</th>
+                <th class="px-6 py-3.5">Notes</th>
+                <th class="px-6 py-3.5">Status</th>
+                <th class="px-6 py-3.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              @for (enquiry of enquiryService.loadEnquiry(); track $index) {
+                <!-- Row 1 -->
+                <tr class="transition-colors hover:bg-stone-50/70">
+                  <td class="px-6 py-4">
+                    <p class="font-medium text-stone-900">{{ enquiry.FullName }}</p>
+                    <p class="text-xs text-stone-500">{{ enquiry.Email }}</p>
+                    <p class="text-xs text-stone-400">{{ enquiry.Phone }}</p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <p class="text-[11px] tracking-wider text-stone-400 uppercase">
+                      {{ enquiry.Destination.Name }}
+                    </p>
+                    <p class="font-medium text-stone-900">{{ enquiry.TourPackage.Title }}</p>
+                    <p class="text-xs text-stone-500">
+                      {{ enquiry.TourPackage.DurationDays }} Days ·
+                      {{ enquiry.TourPackage.Currency }}
+                      {{ enquiry.TourPackage.Price }}
+                    </p>
+                  </td>
+                  <td class="px-6 py-4 text-xs text-stone-600">
+                    <p class="font-medium text-stone-900">{{ enquiry.TravelDate | date }}</p>
+                    <p class="text-stone-400">{{ enquiry.TravelersCount }} Travelers</p>
+                  </td>
+                  <td class="max-w-xs px-6 py-4">
+                    <p class="line-clamp-2 text-xs text-stone-500">
+                      {{ enquiry.Notes? enquiry.Notes:'NA'}}
+                    </p>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span
+                      class="inline-flex rounded-full capitalize bg-stone-900 px-2.5 py-0.5 text-[11px] font-medium text-stone-50"
+                    >
+                      {{ enquiry.Status }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <div class="inline-flex items-center gap-2">
+                      <button
+                        (click)="edit(enquiry)"
+                        type="button"
+                        class="btn btn-secondary btn-sm"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        (click)="delete(enquiry.Id)"
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+    @if (loggedUser()?.role === 'Customer') {
+      <!-- User Read-Only Enquiry Card -->
+      <app-card [enquiries]="enquiryService.loadEnquiryByUserId()" />
+    }
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- POPUP MODAL: CREATE & UPDATE (IEnquiryCreate / IEnquiryUpdate)        -->
+  <!-- Toggle visibility in Angular with @if (isModalOpen())                 -->
+  <!-- ===================================================================== -->
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="enquiry-modal-title"
+    [style.display]="model() ? 'flex' : 'none'"
+    class="fixed inset-0 z-50 items-center justify-center bg-stone-950/40 p-4 backdrop-blur-xs"
+  >
+    <!-- Modal Card -->
+    <div
+      class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-stone-200 bg-white p-6 shadow-xl sm:p-8"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-stone-100 pb-5">
+        <div>
+          <h2
+            id="enquiry-modal-title"
+            class="mt-1 text-xl font-light tracking-tight text-stone-900"
+          >
+            Enquiry Details
+          </h2>
+        </div>
+        <button
+          type="button"
+          (click)="cancel()"
+          aria-label="Close modal"
+          class="btn btn-ghost btn-icon text-stone-400 hover:text-stone-900"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form (submit)="onUpsert($event)" novalidate class="mt-6 space-y-4">
+        <!-- DestinationId & TourPackageId -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="modal-destination"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Destination
+            </label>
+            <select
+              [value]="enquiryModel().DestinationId"
+              (change)="updateDestinationId($event)"
+              id="modal-destination"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option disabled selected value="0">---select destination---</option>
+              @for (dest of destinationIsPublished(); track $index) {
+                <option [value]="dest.Id">{{ dest.Name }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label
+              for="modal-package"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Tour Package
+            </label>
+            <select
+              [value]="enquiryModel().TourPackageId"
+              (change)="updateTourPackageId($event)"
+              id="modal-package"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            >
+              <option disabled selected value="0">---select package---</option>
+              @for (pkg of tourPackageByDestination(); track $index) {
+                <option [value]="pkg.Id">{{ pkg.Title }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <!-- FullName & Status (Show Status when editing IEnquiryUpdate) -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div [class]="isEdit() ? 'sm:col-span-2' : 'sm:col-span-12'">
+            <label
+              for="modal-fullname"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Full Name
+            </label>
+            <input
+              [formField]="enquiryForm.FullName"
+              id="modal-fullname"
+              type="text"
+              placeholder="Jane Wilde"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="enquiryForm.FullName()" />
+          </div>
+
+          @if (isEdit()) {
+            <div>
+              <label
+                for="modal-status"
+                class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+              >
+                Status
+              </label>
+              <select
+                [formField]="enquiryForm.Status"
+                id="modal-status"
+                class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+              >
+                <option class="capitalize" value="new">new</option>
+                <option class="capitalize" value="contacted">contacted</option>
+                <option class="capitalize" value="converted">converted</option>
+                <option class="capitalize" value="closed">closed</option>
+              </select>
+              <app-error-message [control]="enquiryForm.Status()" />
+            </div>
+          }
+        </div>
+
+        <!-- Email & Phone -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="modal-email"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Email
+            </label>
+            <input
+              [formField]="enquiryForm.Email"
+              id="modal-email"
+              type="email"
+              placeholder="jane@wilde.com"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="enquiryForm.Email()" />
+          </div>
+
+          <div>
+            <label
+              for="modal-phone"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Phone
+            </label>
+            <input
+              [formField]="enquiryForm.Phone"
+              id="modal-phone"
+              type="tel"
+              placeholder="+1 (555) 234-5678"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+            <app-error-message [control]="enquiryForm.Phone()" />
+          </div>
+        </div>
+
+        <!-- TravelDate & TravelersCount -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="modal-date"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Travel Date
+            </label>
+            <input
+              [formField]="enquiryForm.TravelDate"
+              id="modal-date"
+              type="date"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label
+              for="modal-travelers"
+              class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+            >
+              Travelers Count
+            </label>
+            <input
+              [formField]="enquiryForm.TravelersCount"
+              id="modal-travelers"
+              type="number"
+              class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label
+            for="modal-notes"
+            class="block text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            Notes
+          </label>
+          <textarea
+            [formField]="enquiryForm.Notes"
+            id="modal-notes"
+            rows="3"
+            placeholder="Special requests, dietary needs, or pacing notes..."
+            class="mt-1.5 w-full resize-none rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="flex items-center justify-end gap-3 border-t border-stone-100 pt-5">
+          <button (click)="cancel()" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            {{ isEdit() ? 'Update' : 'Save' }} Enquiry
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

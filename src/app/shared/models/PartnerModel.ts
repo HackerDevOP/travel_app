@@ -1,12 +1,12 @@
-import { required, schema } from '@angular/forms/signals';
+import { email, required, schema } from '@angular/forms/signals';
 
 export interface IPartnerRes {
   Status: boolean;
   Message: string;
-  Result: Result[];
+  Result: PResult[];
 }
 
-export interface Result {
+export interface PResult {
   Id: number;
   CompanyName: string;
   ContactName: string;
@@ -72,5 +72,5 @@ export const schemaPartner = schema<IPartnerReq>((root) => {
   (required(root.CompanyName, { message: 'required' }),
     required(root.ContactName, { message: 'required' }),
     required(root.Email, { message: 'required' }),
-    required(root.PasswordHash, { message: 'required' }));
+    email(root.Email, { message: 'please provide valid mail id.' }));
 });
