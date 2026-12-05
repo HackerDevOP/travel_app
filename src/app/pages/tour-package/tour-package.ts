@@ -1,5 +1,4 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TourPackageService } from '../../core/services/TourPackage/tour-package-service';
 import { DestinationService } from '../../core/services/Destination/destination-service';
 import { PartnerService } from '../../core/services/Partner/partner-service';
@@ -12,15 +11,15 @@ import {
 import { form, FormField } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { CurrencyPipe } from '@angular/common';
 import { ErrorMessage } from '../../shared/components/error-message/error-message';
 import { IJWTResponse } from '../../shared/helper/jwt-decoder';
 import { GetStorage } from '../../shared/helper/Storage';
 import { app_keys } from '../../shared/directives/api_const';
-import { EmptyState } from '../../shared/components/empty-state/empty-state';
+import { ReviewService } from '../../core/services/Review/review-service';
+import { TourPackageCard } from '../../shared/components/tour-package-card/tour-package-card';
 
 @Component({
-  imports: [RouterLink, FormField, CurrencyPipe, ErrorMessage, EmptyState],
+  imports: [FormField, ErrorMessage, TourPackageCard],
   selector: 'app-tour-package',
   styleUrl: './tour-package.css',
   templateUrl: './tour-package.html',
@@ -30,7 +29,8 @@ export class TourPackage {
   private destroyRef = inject(DestroyRef);
   protected tourService = inject(TourPackageService);
   protected destinationService = inject(DestinationService);
-  protected partnerService = inject(PartnerService);
+  protected partnerService = inject(PartnerService)
+  private reviewService = inject(ReviewService)
 
   // variables
   protected model = signal<boolean>(false);
@@ -57,7 +57,7 @@ export class TourPackage {
     const service$ = this.isEditMode()
       ? this.tourService.updateTourPackage(value.Id, value)
       : this.tourService.createTourPackage(value);
-      console.log(value);
+    console.log(value);
 
     service$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {

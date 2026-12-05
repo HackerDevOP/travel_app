@@ -1,26 +1,25 @@
 import { required, schema } from '@angular/forms/signals';
 
 export interface IReviewRes {
-  Status: boolean
-  Message: string
-  Result: Result[]
+  Status: boolean;
+  Message: string;
+  Result: Result[];
 }
 
 export interface Result {
-  Id: number
-  AuthorName: string
-  Rating: number
-  Comment: string
-  IsApproved: boolean
-  CreatedAt: string
-  DestinationId: number
-  DestinationName: string
-  DestinationSlug: string
-  TourPackageId: number
-  TourPackageTitle: string
-  TourPackageSlug: string
+  Id: number;
+  AuthorName: string;
+  Rating: number;
+  Comment: string;
+  IsApproved: boolean;
+  CreatedAt: string;
+  DestinationId: number;
+  DestinationName: string;
+  DestinationSlug: string;
+  TourPackageId: number;
+  TourPackageTitle: string;
+  TourPackageSlug: string;
 }
-
 
 export interface IReviewReq {
   Id: number;
@@ -39,12 +38,13 @@ export const initReview: IReviewReq = {
   AuthorName: '',
   Rating: 0,
   Comment: '',
-  IsApproved: false,
+  IsApproved: true,
 };
 
 export const schemaReview = schema<IReviewReq>((root) => {
   (required(root.DestinationId, { message: 'required' }),
     required(root.TourPackageId, { message: 'required' }),
+    required(root.AuthorName, { message: 'required' }),
+    required(root.Comment, { message: 'required' }),
     required(root.Rating, { message: 'required' }));
 });
-

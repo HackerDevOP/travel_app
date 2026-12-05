@@ -1,11 +1,12 @@
 <!-- User Read-Only Enquiry Cards -->
 <div class="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
   @for (enquiry of enquiries(); track enquiry.Id) {
-    <article
-      class="group overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md"
+    <a
+      [routerLink]="['/enquiry', enquiry.Id]"
+      class="group block overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       <div class="grid h-full grid-cols-1 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <div class="h-52 overflow-hidden bg-stone-100 sm:h-full sm:min-h-60">
+        <div class="h-52 w-full shrink-0 overflow-hidden bg-slate-100">
           <img
             [src]="enquiry.TourPackage.CoverImageUrl"
             [alt]="enquiry.TourPackage.Title"
@@ -50,14 +51,14 @@
               </p>
               <p class="mt-1 font-medium text-stone-900">
                 {{ enquiry.TravelersCount }} · {{ enquiry.TourPackage.Currency }}
-                {{ enquiry.TourPackage.Price|currency:'INR' }}
+                {{ enquiry.TourPackage.Price | currency: 'INR' }}
               </p>
             </div>
           </div>
         </div>
       </div>
-    </article>
-  }@empty {
+    </a>
+  } @empty {
     <app-empty-state pageDetails="enquiries" />
   }
 </div>

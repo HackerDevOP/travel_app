@@ -108,85 +108,11 @@
     }
   </main>
 
-  @if (loggedUser()?.role === 'Customer') {
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-3 pb-10">
-      <!-- Tour Package Card (Mapped from Result) -->
-      @for (tour of tourService.loadTourPackages(); track $index) {
-        <article class="group flex flex-col">
-          <!-- CoverImageUrl -->
-          <div class="relative aspect-4/5 overflow-hidden rounded-xl bg-stone-200">
-            <img
-              [src]="tour.CoverImageUrl"
-              [alt]="tour.Title"
-              class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-
-            <!-- Category & IsFeatured -->
-            <div class="absolute top-3 left-3 flex items-center gap-1.5">
-              <span
-                class="rounded-full bg-stone-50/90 px-2.5 py-1 text-[11px] font-medium text-stone-800 backdrop-blur-xs"
-              >
-                {{ tour.Category }}
-              </span>
-            </div>
-          </div>
-
-          <!-- Destination.Name & Rating (from Reviews) -->
-          <div class="mt-4 flex items-center justify-between text-xs text-stone-400">
-            <span class="tracking-wider uppercase">{{ tour.Destination.Name }}</span>
-            <span class="flex items-center gap-1 text-stone-600">
-              <!-- <span class="text-stone-400">({{tour.Reviews.length}})</span> -->
-            </span>
-          </div>
-
-          <!-- Title & Price + Currency -->
-          <div class="mt-1.5 flex items-baseline justify-between gap-4">
-            <h3
-              class="text-base font-medium text-stone-900 transition-colors line-clamp-1 group-hover:text-stone-600"
-            >
-              <a [routerLink]="['/packages', tour.Slug]">{{ tour.Title }}</a>
-            </h3>
-            <span class="shrink-0 text-sm font-medium text-stone-900"
-              >{{ tour.Currency }} {{ tour.Price | currency: 'INR' }}</span
-            >
-          </div>
-
-          <!-- DurationDays & Summary -->
-          <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-stone-500">
-            {{ tour.Summary }}
-          </p>
-
-          <!-- Highlights -->
-          <div class="mt-3 flex flex-wrap gap-1.5">
-            @for (highlights of tour.Highlights; track $index) {
-              <span
-                class="rounded-md border border-stone-200 bg-white px-2 py-0.5 text-[11px] text-stone-600"
-              >
-                {{ highlights }}
-              </span>
-            }
-          </div>
-
-          <!-- Partner.CompanyName & Action -->
-          <div
-            class="mt-5 flex items-center justify-between border-t border-stone-200/80 pt-3 text-xs"
-          >
-            <span class="text-stone-400"
-              >by <span class="text-stone-600">{{ tour.Partner.CompanyName }}</span></span
-            >
-            <a
-              [routerLink]="['/packages', tour.Slug]"
-              class="font-medium text-stone-900 transition-transform group-hover:translate-x-0.5"
-            >
-              View Details →
-            </a>
-          </div>
-        </article>
-      } @empty {
-        <app-empty-state pageDetails="tour" />
-      }
-    </div>
-  }
+  <section id="tour-package-card">
+    @if (loggedUser()?.role === 'Customer') {
+      <app-tour-package-card [tourPackage]="tourService.loadTourPackages()" />
+    }
+  </section>
 
   <!-- ===================================================================== -->
   <!-- POPUP MODAL: CREATE & UPDATE (Mapped to ITourPackageReq)              -->

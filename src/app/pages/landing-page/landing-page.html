@@ -52,74 +52,21 @@
 </section>
 
 <!-- Featured Packages -->
-<section id="packages" class="border-t border-stone-200/80 py-24">
+<section id="packages" class="border-t border-stone-200/80 py-4">
   <div class="mx-auto max-w-6xl px-6">
     <div class="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <p class="text-xs font-medium tracking-widest text-stone-400 uppercase">2026 Season</p>
-        <h2 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Selected Packages</h2>
       </div>
       <a
-        href="#"
+        routerLink="/packages"
         class="text-sm text-stone-500 underline-offset-4 hover:text-stone-900 hover:underline"
-        >View all 18 itineraries →</a
+        >View all Packages →</a
       >
     </div>
 
-    <div class="grid grid-cols-1 gap-10 md:grid-cols-3">
-      <!-- Card 1 -->
-      <article class="group cursor-pointer">
-        <div class="aspect-4/5 overflow-hidden rounded-xl bg-stone-200">
-          <img
-            src="https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80"
-            alt="Kyoto & Naoshima"
-            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        </div>
-        <div class="mt-4 flex items-baseline justify-between">
-          <h3 class="text-base font-medium text-stone-900">Kyoto & Naoshima</h3>
-          <span class="text-sm text-stone-500">$3,400</span>
-        </div>
-        <p class="mt-1 text-sm text-stone-500">
-          9 Days · Architecture, tea houses & Seto Inland Sea
-        </p>
-      </article>
-
-      <!-- Card 2 -->
-      <article class="group cursor-pointer">
-        <div class="aspect-4/5 overflow-hidden rounded-xl bg-stone-200">
-          <img
-            src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80"
-            alt="South Tyrol Peaks"
-            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        </div>
-        <div class="mt-4 flex items-baseline justify-between">
-          <h3 class="text-base font-medium text-stone-900">South Tyrol Peaks</h3>
-          <span class="text-sm text-stone-500">$2,850</span>
-        </div>
-        <p class="mt-1 text-sm text-stone-500">
-          7 Days · Alpine rifugios, ridge trails & vineyard stays
-        </p>
-      </article>
-
-      <!-- Card 3 -->
-      <article class="group cursor-pointer">
-        <div class="aspect-4/5 overflow-hidden rounded-xl bg-stone-200">
-          <img
-            src="https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=900&q=80"
-            alt="Faroe Archipelago"
-            class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        </div>
-        <div class="mt-4 flex items-baseline justify-between">
-          <h3 class="text-base font-medium text-stone-900">Faroe Archipelago</h3>
-          <span class="text-sm text-stone-500">$3,150</span>
-        </div>
-        <p class="mt-1 text-sm text-stone-500">
-          6 Days · Sea cliffs, Nordic dining & remote villages
-        </p>
-      </article>
+    <div class="">
+      <app-tour-package-card [tourPackage]="featuredTours()" />
     </div>
   </div>
 </section>
@@ -164,7 +111,7 @@
       — Elena M., Kyoto Autumn Departure
     </p>
 
-    <div class="mt-14 border-t border-stone-200 pt-14">
+    <!-- <div class="mt-14 border-t border-stone-200 pt-14">
       <h2 class="text-2xl font-light tracking-tight">Ready when you are.</h2>
       <p class="mt-2 text-sm text-stone-500">
         Receive seasonal departure dates or request a custom private itinerary.
@@ -183,6 +130,6 @@
           Download 2026 Brochure
         </a>
       </div>
-    </div>
+    </div> -->
   </div>
 </section>

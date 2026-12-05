@@ -1,29 +1,42 @@
 import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TourPackageService } from '../../core/services/TourPackage/tour-package-service';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DecimalPipe } from '@angular/common';
+import { ReviewCard } from '../../shared/components/review-card/review-card';
+import { ReviewForm } from '../../shared/components/review-form/review-form';
+import { IReviewReq, IReviewRes } from '../../shared/models/ReviewModel';
+import { ReviewService } from '../../core/services/Review/review-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FaqService } from '../../core/services/Faq/faq-service';
+import { FaqAccordion } from '../../shared/components/faq-accordion/faq-accordion';
 
 @Component({
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, RouterLink, ReviewCard, ReviewForm, DecimalPipe, FaqAccordion],
   selector: 'app-detailed-tour',
   styleUrl: './detailed-tour.css',
   templateUrl: './detailed-tour.html',
 })
-export class DetailedTour{
+export class DetailedTour {
   // services
   private readonly destroyRef = inject(DestroyRef);
   protected route = inject(ActivatedRoute);
   protected tourPackageService = inject(TourPackageService);
+  private readonly reviewService = inject(ReviewService);
+  private readonly faqService = inject(FaqService);
 
-  // 1. Reactive signal for :slug (matches { path: 'packages/:slug' } in app.routes.ts)
-  readonly slug = toSignal(
-    this.route.paramMap.pipe(map((params) => params.get('slug') ?? '')),
-    { initialValue: '' }
-  );
+  readonly tourFaqs = computed(() => {
+    const faqs = this.faqService.loadFaqs();
+    const pkgId = this.packageDetails()?.Destination.Id;
+    const faqByPkgId = faqs.filter((f) => f.DestinationId === pkgId!);
+    return faqByPkgId;
+  });
 
-  // 2. Automatically recomputes when either loadTourPackages() or slug() updates
+  readonly slug = toSignal(this.route.paramMap.pipe(map((params) => params.get('slug') ?? '')), {
+    initialValue: '',
+  });
+
   readonly packageDetails = computed(() => {
     const packages = this.tourPackageService.loadTourPackages();
     const currentSlug = this.slug().toLowerCase();
@@ -32,4 +45,29 @@ export class DetailedTour{
 
     return packages.find((p) => p.Slug?.toLowerCase() === currentSlug);
   });
+
+  readonly averageRating = computed(() => {
+    const reviews = this.packageDetails()?.Reviews ?? [];
+    if (reviews.length === 0) return 0;
+
+    const total = reviews.reduce((sum, review) => sum + (review.Rating ?? 0), 0);
+    return total / reviews.length;
+  });
+
+  reviewSubmit(event: IReviewReq) {
+    console.log(event);
+
+    this.reviewService
+      .createReview(event)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res: IReviewRes) => {
+          alert(res.Message);
+          this.tourPackageService.tourPackagesResource.reload();
+        },
+        error: (err: HttpErrorResponse) => {
+          alert(err.message);
+        },
+      });
+  }
 }

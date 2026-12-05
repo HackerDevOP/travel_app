@@ -35,7 +35,9 @@
     </div>
 
     <div class="flex items-baseline gap-2 md:text-right">
-      <span class="text-2xl font-light tracking-tight text-stone-900 sm:text-3xl">{{packageDetails()?.Currency}} {{packageDetails()?.Price|currency:'INR'}}</span>
+      <span class="text-2xl font-light tracking-tight text-stone-900 sm:text-3xl"
+        >{{ packageDetails()?.Currency }} {{ packageDetails()?.Price | currency: 'INR' }}</span
+      >
       <span class="text-xs text-stone-400">/ traveler</span>
     </div>
   </div>
@@ -44,7 +46,7 @@
   <div class="mt-8 aspect-video overflow-hidden rounded-2xl bg-stone-200 md:aspect-21/9">
     <img
       [src]="packageDetails()?.CoverImageUrl"
-      alt="Kyoto & Naoshima Art Trail"
+      [alt]="packageDetails()?.CoverImageUrl"
       class="h-full w-full object-cover"
     />
   </div>
@@ -57,24 +59,23 @@
       <section id="overview" class="space-y-6">
         <p class="text-xs font-medium tracking-widest text-stone-400 uppercase">Overview</p>
         <p class="text-base leading-relaxed text-stone-600 sm:text-lg">
-          {{packageDetails()?.Summary}}
+          {{ packageDetails()?.Summary }}
         </p>
 
         <!-- Highlights (Highlights: string[]) -->
         <div class="pt-4">
-
-            <h2 class="text-xs font-medium tracking-widest text-stone-400 uppercase">
+          <h2 class="text-xs font-medium tracking-widest text-stone-400 uppercase">
             Journey Highlights
           </h2>
 
           <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             @for (highlights of packageDetails()?.Highlights; track $index) {
-            <li
-              class="flex items-start gap-2.5 rounded-xl border border-stone-200/80 bg-white p-3.5 text-sm text-stone-700"
-            >
-              <span class="mt-0.5 text-xs text-stone-400">✦</span>
-              <span>{{highlights}}</span>
-            </li>
+              <li
+                class="flex items-start gap-2.5 rounded-xl border border-stone-200/80 bg-white p-3.5 text-sm text-stone-700"
+              >
+                <span class="mt-0.5 text-xs text-stone-400">✦</span>
+                <span>{{ highlights }}</span>
+              </li>
             }
           </ul>
         </div>
@@ -91,78 +92,100 @@
               Day-by-Day Itinerary
             </h2>
           </div>
-          <span class="text-xs text-stone-400">{{packageDetails()?.DurationDays}} Days Total</span>
+          <span class="text-xs text-stone-400"
+            >{{ packageDetails()?.DurationDays }} Days Total</span
+          >
         </div>
 
         <div class="space-y-6">
           <!-- ItineraryDay Item 1 (With MediaUrl) -->
           @for (days of packageDetails()?.ItineraryDays; track $index) {
             <article class="rounded-2xl border border-stone-200 bg-white p-6 sm:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-medium tracking-widest text-stone-400 uppercase"
-                >Day {{days.DayNumber}}</span
-              >
-              <span
-                class="rounded-full bg-stone-100 px-3 py-1 text-[11px] font-medium text-stone-600"
-              >
-                Meals: {{days.MealsIncluded}}
-              </span>
-            </div>
-            <h3 class="mt-2 text-lg font-medium text-stone-900">
-              {{days.Title}}
-            </h3>
-            <p class="mt-2 text-sm leading-relaxed text-stone-500">
-              {{days.Description}}
-            </p>
-            <div class="mt-5 aspect-video overflow-hidden rounded-xl bg-stone-100">
-              <img
-                [src]="days.MediaUrl"
-                [alt]="days.Title"
-                class="h-full w-full object-cover"
-              />
-            </div>
-          </article>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-medium tracking-widest text-stone-400 uppercase"
+                  >Day {{ days.DayNumber }}</span
+                >
+                <span
+                  class="rounded-full bg-stone-100 px-3 py-1 text-[11px] font-medium text-stone-600"
+                >
+                  Meals: {{ days.MealsIncluded }}
+                </span>
+              </div>
+              <h3 class="mt-2 text-lg font-medium text-stone-900">
+                {{ days.Title }}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-stone-500">
+                {{ days.Description }}
+              </p>
+              <div class="mt-5 aspect-video overflow-hidden rounded-xl bg-stone-100">
+                <img [src]="days.MediaUrl" [alt]="days.Title" class="h-full w-full object-cover" />
+              </div>
+            </article>
           }
         </div>
       </section>
 
       <!-- Traveler Reviews (Reviews: Review[]) -->
       <section id="reviews" class="border-t border-stone-200 pt-14">
-        <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <p class="text-xs font-medium tracking-widest text-stone-400 uppercase">
-              Traveler Notes
-            </p>
-            <h2 class="mt-2 text-2xl font-light tracking-tight text-stone-900">Reviews</h2>
-          </div>
-          <div class="text-sm text-stone-600">
-            <span class="font-medium text-stone-900">★ 4.9</span> average from 12 verified
-            departures
-          </div>
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <!-- Review 1 -->
-          @for (reviews of packageDetails()?.Reviews; track $index) {
-            <article
-            class="flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-6"
+        @if (packageDetails()?.Reviews.length! > 0) {
+          <div
+            class="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end"
           >
             <div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="tracking-widest text-stone-900">★★★★★</span>
-                <span class="text-stone-400">{{reviews.CreatedAt|date}}</span>
-              </div>
-              <p class="mt-4 text-sm leading-relaxed text-stone-600">
-                “{{reviews.Comment}}”
-              </p>
+              <h1 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Traveler Reviews</h1>
             </div>
-            <p class="mt-5 border-t border-stone-100 pt-3.5 text-xs font-medium text-stone-900">
-              {{reviews.AuthorName}}
-            </p>
-          </article>
-          }
+
+            <!-- Rating Summary Pill -->
+            <div
+              class="inline-flex items-center gap-2.5 self-start rounded-full border border-stone-200 bg-white px-4 py-2 text-xs sm:self-auto"
+            >
+              @if (packageDetails()?.Reviews?.length) {
+                <span>★ {{ averageRating() | number: '1.1-1' }}</span>
+              } @else {
+                <span>No ratings yet</span>
+              }
+              <span class="text-stone-300">·</span>
+              <span class="text-stone-500"
+                >{{ packageDetails()?.Reviews!.length }} Verified Review</span
+              >
+            </div>
+          </div>
+          <div class="mt-8 grid grid-cols-1 gap-6">
+            <!-- Review 1 -->
+            @for (reviews of packageDetails()?.Reviews; track $index) {
+              <app-review-card [reviews]="reviews" />
+            }
+          </div>
+        }
+        <div class="mt-8 grid grid-cols-1 gap-6">
+          <app-review-form
+            [destinationId]="packageDetails()?.DestinationId!"
+            [tourPackageId]="packageDetails()?.Id!"
+            (clickReview)="reviewSubmit($event)"
+          />
         </div>
       </section>
+
+      <!-- FAQs -->
+      @if (tourFaqs().length > 0) {
+        <section class="mx-auto max-w-4xl px-6 py-12 md:py-16">
+          <!-- Section Header -->
+          <div
+            class="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end"
+          >
+            <div>
+              <p class="text-xs font-medium tracking-widest text-stone-400 uppercase">
+                Before You Travel
+              </p>
+              <h1 class="mt-2 text-2xl font-light tracking-tight sm:text-3xl">
+                Frequently Asked Questions
+              </h1>
+            </div>
+          </div>
+
+          <app-faq-accordion [faqs]="tourFaqs()" />
+        </section>
+      }
     </div>
 
     <!-- RIGHT COLUMN: STICKY ENQUIRY / BOOKING CARD (4 Cols) -->
@@ -171,25 +194,27 @@
         <div class="flex items-baseline justify-between border-b border-stone-100 pb-5">
           <div>
             <span class="text-xs text-stone-400">Starting from</span>
-            <p class="mt-0.5 text-2xl font-light tracking-tight text-stone-900">{{packageDetails()?.Currency}} {{packageDetails()?.Price|currency:'INR'}}</p>
+            <p class="mt-0.5 text-2xl font-light tracking-tight text-stone-900">
+              {{ packageDetails()?.Currency }} {{ packageDetails()?.Price | currency: 'INR' }}
+            </p>
           </div>
           <span class="rounded-full bg-stone-100 px-3 py-1 text-xs font-medium text-stone-700">
-            {{packageDetails()?.DurationDays}} Days
+            {{ packageDetails()?.DurationDays }} Days
           </span>
         </div>
 
         <dl class="mt-5 space-y-3 text-xs">
           <div class="flex justify-between">
             <dt class="text-stone-400">Destination</dt>
-            <dd class="font-medium text-stone-900">{{packageDetails()?.Destination.Name}}</dd>
+            <dd class="font-medium text-stone-900">{{ packageDetails()?.Destination.Name }}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-stone-400">Category</dt>
-            <dd class="font-medium text-stone-900">{{packageDetails()?.Category}}</dd>
+            <dd class="font-medium text-stone-900">{{ packageDetails()?.Category }}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-stone-400">Local Partner</dt>
-            <dd class="font-medium text-stone-900">{{packageDetails()?.Partner.CompanyName}}</dd>
+            <dd class="font-medium text-stone-900">{{ packageDetails()?.Partner.CompanyName }}</dd>
           </div>
           <div class="flex justify-between">
             <dt class="text-stone-400">Group Size</dt>
@@ -198,7 +223,10 @@
         </dl>
 
         <div class="mt-6 space-y-3">
-          <a [routerLink]="['/enquiry', packageDetails()?.Id]" class="btn btn-primary btn-md w-full">
+          <a
+            [routerLink]="['/enquiry', packageDetails()?.Id]"
+            class="btn btn-primary btn-md w-full"
+          >
             Request This Package
           </a>
           <button type="button" class="btn btn-secondary btn-md w-full">

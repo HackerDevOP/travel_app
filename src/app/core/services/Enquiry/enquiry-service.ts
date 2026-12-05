@@ -18,6 +18,7 @@ export class EnquiryService {
   loadEnquiryByUserId = computed(() => {
     const enquiry = this.enquiryResource.value()?.Result ?? [];
     const enqById = enquiry.filter((e) => e.UserId == this.id);
+    console.log(enqById);
     return enqById != null ? enqById : [];
   });
 

@@ -1,0 +1,42 @@
+<section class="mt-10 space-y-4">
+  @for (faq of faqs(); track faq.Id) {
+    <!-- FAQ Item 1 (SortOrder: 1 · Open by default) -->
+    <details
+      close
+      class="group rounded-2xl border border-stone-200 bg-white transition-colors open:border-stone-300"
+    >
+      <summary
+        class="flex cursor-pointer list-none items-start justify-between gap-4 p-6 sm:p-7 [&::-webkit-details-marker]:hidden"
+      >
+        <div class="space-y-2">
+          <div
+            class="flex flex-wrap items-center gap-2 text-[11px] font-medium tracking-wider text-stone-400 uppercase"
+          >
+            <span>{{ $index+1 }}</span>
+            <span class="text-stone-300">·</span>
+            <span
+              class="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[10px] font-medium text-stone-700 normal-case"
+            >
+              {{ faq.Destination.Name }}
+            </span>
+          </div>
+          <h2 class="text-base font-medium text-stone-900 sm:text-lg">
+            {{ faq.Question }}
+          </h2>
+        </div>
+
+        <span
+          class="mt-1 flex size-8 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-stone-50 text-sm text-stone-600 transition-transform duration-200 group-open:rotate-45 group-open:border-stone-900 group-open:bg-stone-900 group-open:text-stone-50"
+        >
+          +
+        </span>
+      </summary>
+
+      <div
+        class="border-t border-stone-100 px-6 pt-4 pb-6 text-sm leading-relaxed text-stone-600 sm:px-7 sm:pb-7"
+      >
+        {{ faq.Answer }}
+      </div>
+    </details>
+  }
+</section>

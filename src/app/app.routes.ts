@@ -39,6 +39,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/enquiry/enquiry').then((m) => m.Enquiry),
       },
       {
+        path: 'enquiry/:id',
+        loadComponent: () => import('./pages/detailed-enquiry/detailed-enquiry').then((m) => m.DetailedEnquiry),
+      },
+      {
         path: 'admin-panel',
         loadComponent: () => import('./pages/admin-panel/admin-panel').then((m) => m.AdminPanel),
         canActivate:[adminGuard],

@@ -7,12 +7,28 @@ export interface IUserRes {
 }
 
 export interface Result {
-  Id: number;
-  FullName: string;
-  Email: string;
-  Role: string;
-  IsActive: boolean;
-  CreatedAt: string;
+  Id: number
+  FullName: string
+  Email: string
+  Role: string
+  IsActive: boolean
+  CreatedAt: string
+  Enquiries: Enquiry[]
+}
+
+export interface Enquiry {
+  Id: number
+  UserId: number
+  DestinationId: number
+  TourPackageId: number
+  FullName: string
+  Email: string
+  Phone: string
+  TravelDate: string
+  TravelersCount: number
+  Notes: string
+  Status: string
+  CreatedAt: string
 }
 
 export interface IUserCreate {
