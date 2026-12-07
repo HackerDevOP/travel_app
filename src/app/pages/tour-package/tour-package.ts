@@ -17,6 +17,7 @@ import { GetStorage } from '../../shared/helper/Storage';
 import { app_keys } from '../../shared/directives/api_const';
 import { ReviewService } from '../../core/services/Review/review-service';
 import { TourPackageCard } from '../../shared/components/tour-package-card/tour-package-card';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [FormField, ErrorMessage, TourPackageCard],
@@ -26,11 +27,12 @@ import { TourPackageCard } from '../../shared/components/tour-package-card/tour-
 })
 export class TourPackage {
   // services
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   protected tourService = inject(TourPackageService);
   protected destinationService = inject(DestinationService);
-  protected partnerService = inject(PartnerService)
-  private reviewService = inject(ReviewService)
+  protected partnerService = inject(PartnerService);
+  private reviewService = inject(ReviewService);
 
   // variables
   protected model = signal<boolean>(false);
@@ -57,15 +59,16 @@ export class TourPackage {
     const service$ = this.isEditMode()
       ? this.tourService.updateTourPackage(value.Id, value)
       : this.tourService.createTourPackage(value);
-    console.log(value);
 
     service$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res) => {
-        alert(res.Message);
+        this.toast.success(res.Message, 'Tour Package');
         this.tourService.tourPackagesResource.reload();
         this.cancel();
       },
-      error: (err: HttpErrorResponse) => alert(err.message),
+      error: (err: HttpErrorResponse) => {
+        this.toast.error(err.message);
+      },
     });
   }
 
@@ -99,10 +102,12 @@ export class TourPackage {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          alert(res.Message);
+          this.toast.success(res.Message);
           this.tourService.tourPackagesResource.reload();
         },
-        error: (err: HttpErrorResponse) => alert(err.message),
+        error: (err: HttpErrorResponse) => {
+          this.toast.error(err.message);
+        },
       });
   }
 

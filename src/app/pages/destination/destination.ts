@@ -11,6 +11,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ErrorMessage } from '../../shared/components/error-message/error-message';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [FormField, ErrorMessage],
@@ -20,6 +21,7 @@ import { ErrorMessage } from '../../shared/components/error-message/error-messag
 })
 export class Destination {
   // services
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   protected destinationService = inject(DestinationService);
   // variables
@@ -38,12 +40,12 @@ export class Destination {
         : this.destinationService.createDestination(value);
       service$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res: IDestinationRes) => {
-          alert(res.Message);
+          this.toast.error(res.Message);
           this.destinationService.destinationsResource.reload();
           this.cancel();
         },
         error: (err: HttpErrorResponse) => {
-          alert(err.message);
+          this.toast.error(err.message);
         },
       });
     } else {
@@ -78,11 +80,11 @@ export class Destination {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: IDestinationRes) => {
-          alert(res.Message);
+          this.toast.success(res.Message);
           this.destinationService.destinationsResource.reload();
         },
         error: (err: HttpErrorResponse) => {
-          alert(err.message);
+          this.toast.error(err.message);
         },
       });
   }
@@ -90,7 +92,7 @@ export class Destination {
   cancel() {
     this.isEdit.set(false);
     this.model.set(false);
-    this.destinationModel.set(initDestination)
+    this.destinationModel.set(initDestination);
   }
   toggle() {
     this.model.set(true);

@@ -6,6 +6,7 @@ import { UserService } from '../../core/services/User/user-service';
 import { IUserCreate, initUser, schemaUser, IUserUpdate, initUserUpdate, IUserRes, Result } from '../../shared/models/UserModel';
 import { DatePipe } from '@angular/common';
 import { ErrorMessage } from '../../shared/components/error-message/error-message';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [FormField, ErrorMessage, DatePipe],
@@ -15,6 +16,7 @@ import { ErrorMessage } from '../../shared/components/error-message/error-messag
 })
 export class Customer {
   // services
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   protected customerService = inject(UserService);
   // variables
@@ -40,12 +42,12 @@ export class Customer {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res: IUserRes) => {
-            alert(res.Message);
+            this.toast.success((res.Message))
             this.customerService.userResource.reload();
             this.cancelUser();
           },
           error: (err: HttpErrorResponse) => {
-            console.log(err.message);
+            this.toast.error(err.message)
           },
         });
     } else {
@@ -64,12 +66,12 @@ export class Customer {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res: IUserRes) => {
-            alert(res.Message);
+            this.toast.success(res.Message)
             this.customerService.userResource.reload();
             this.cancelUser();
           },
           error: (err: HttpErrorResponse) => {
-            console.log(err.message);
+            this.toast.error(err.message)
           },
         });
     } else {
@@ -97,11 +99,11 @@ export class Customer {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: IUserRes) => {
-          alert(res.Message);
+          this.toast.success(res.Message)
           this.customerService.userResource.reload();
         },
         error: (err: HttpErrorResponse) => {
-          console.log(err.message);
+          this.toast.error(err.message)
         },
       });
   }

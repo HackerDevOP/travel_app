@@ -12,6 +12,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { PartnerService } from '../../core/services/Partner/partner-service';
 import { DatePipe } from '@angular/common';
 import { ErrorMessage } from '../../shared/components/error-message/error-message';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [FormField, ErrorMessage, DatePipe],
@@ -21,6 +22,7 @@ import { ErrorMessage } from '../../shared/components/error-message/error-messag
 })
 export class Partner {
   // services
+  private toast = inject(ToastService)
   protected partnerService = inject(PartnerService);
   private destroyRef = inject(DestroyRef);
   // variables
@@ -40,12 +42,12 @@ export class Partner {
 
       service$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res: IPartnerRes) => {
-          alert(res.Message);
+          this.toast.success(res.Message)
           this.partnerService.partnersResource.reload();
           this.cancelPartner();
         },
         error: (err: HttpErrorResponse) => {
-          console.log(err.message);
+          this.toast.error(err.message)
         },
       });
     } else {
@@ -75,11 +77,11 @@ export class Partner {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res: IPartnerRes) => {
-            alert(res.Message);
+            this.toast.success(res.Message)
             this.partnerService.partnersResource.reload();
           },
           error: (err: HttpErrorResponse) => {
-            console.log(err.message);
+            this.toast.error(err.message)
           },
         });
     }

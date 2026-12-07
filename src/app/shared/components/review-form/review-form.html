@@ -17,6 +17,7 @@
         placeholder="Sneha Deshmukh"
         class="mt-1.5 w-full rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
       />
+      <app-error-message [control]="reviewForm.AuthorName()"/>
     </div>
 
     <!-- Interactive Rating Capsule Selector (Rating: 1..5) -->
@@ -59,6 +60,7 @@
         placeholder="Share what stood out most during your trip..."
         class="mt-1.5 w-full resize-none rounded-xl border border-stone-200 bg-stone-50/50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none"
       ></textarea>
+      <app-error-message [control]="reviewForm.AuthorName()"/>
     </div>
 
     <!-- Submit Button -->

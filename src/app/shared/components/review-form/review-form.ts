@@ -1,9 +1,10 @@
 import { Component, input, output, signal } from '@angular/core';
 import { initReview, IReviewReq, schemaReview } from '../../models/ReviewModel';
 import { form, FormField, submit } from '@angular/forms/signals';
+import { ErrorMessage } from '../error-message/error-message';
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, ErrorMessage],
   selector: 'app-review-form',
   styleUrl: './review-form.css',
   templateUrl: './review-form.html',

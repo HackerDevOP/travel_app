@@ -17,6 +17,7 @@ import { app_keys } from '../../shared/directives/api_const';
 import { IJWTResponse } from '../../shared/helper/jwt-decoder';
 import { GetStorage } from '../../shared/helper/Storage';
 import { Card } from '../../shared/components/card/card';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [DatePipe, FormField, ErrorMessage, Card],
@@ -25,6 +26,7 @@ import { Card } from '../../shared/components/card/card';
   templateUrl: './enquiry.html',
 })
 export class Enquiry {
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   // services
   protected destinationService = inject(DestinationService);
@@ -76,14 +78,14 @@ export class Enquiry {
 
       service$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res: IEnquiryRes) => {
-          alert(res.Message);
+          this.toast.success(res.Message);
           this.enquiryService.enquiryResource.reload();
           this.model.set(false);
           this.isEdit.set(false);
 
         },
         error: (err: HttpErrorResponse) => {
-          alert(err.message);
+          this.toast.error(err.message)
         },
       });
     } else {
@@ -128,11 +130,11 @@ export class Enquiry {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res: IEnquiryRes) => {
-            alert(res.Message);
+            this.toast.success(res.Message)
             this.enquiryService.enquiryResource.reload();
           },
           error: (err: HttpErrorResponse) => {
-            alert(err.message);
+            this.toast.error(err.message)
           },
         });
     }

@@ -11,6 +11,7 @@ import { ReviewService } from '../../core/services/Review/review-service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FaqService } from '../../core/services/Faq/faq-service';
 import { FaqAccordion } from '../../shared/components/faq-accordion/faq-accordion';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [CurrencyPipe, RouterLink, ReviewCard, ReviewForm, DecimalPipe, FaqAccordion],
@@ -20,6 +21,7 @@ import { FaqAccordion } from '../../shared/components/faq-accordion/faq-accordio
 })
 export class DetailedTour {
   // services
+  private toast = inject(ToastService)
   private readonly destroyRef = inject(DestroyRef);
   protected route = inject(ActivatedRoute);
   protected tourPackageService = inject(TourPackageService);
@@ -55,18 +57,16 @@ export class DetailedTour {
   });
 
   reviewSubmit(event: IReviewReq) {
-    console.log(event);
-
     this.reviewService
       .createReview(event)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res: IReviewRes) => {
-          alert(res.Message);
+          this.toast.success(res.Message)
           this.tourPackageService.tourPackagesResource.reload();
         },
         error: (err: HttpErrorResponse) => {
-          alert(err.message);
+          this.toast.error(err.message)
         },
       });
   }

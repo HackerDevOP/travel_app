@@ -1,0 +1,12 @@
+<div
+      aria-live="polite"
+      aria-atomic="true"
+      class="fixed bottom-4 right-4 z-9999 flex flex-col gap-2 w-full max-w-sm pointer-events-none"
+    >
+      @for (toast of toastService.toasts(); track toast.id) {
+        <app-toast
+          [toast]="toast"
+          (dismiss)="toastService.dismiss($event)"
+        />
+      }
+    </div>

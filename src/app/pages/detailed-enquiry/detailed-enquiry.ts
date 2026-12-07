@@ -23,7 +23,6 @@ export class DetailedEnquiry {
   );
   readonly enquiry = computed(() => {
     const enq =  this.enquiryService.loadEnquiry().find((item) => item.Id === this.id())
-    console.log(enq)
     return enq;
   });
 }

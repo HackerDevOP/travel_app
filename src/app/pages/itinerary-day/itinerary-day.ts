@@ -11,6 +11,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TourPackageService } from '../../core/services/TourPackage/tour-package-service';
 import { ErrorMessage } from '../../shared/components/error-message/error-message';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [FormField, ErrorMessage],
@@ -20,6 +21,7 @@ import { ErrorMessage } from '../../shared/components/error-message/error-messag
 })
 export class ItineraryDay {
   // services
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   protected dayService = inject(ItineraryService);
   protected tourPackageService = inject(TourPackageService);
@@ -41,7 +43,7 @@ export class ItineraryDay {
 
       service$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (res: IItineraryRes) => {
-          console.log(res.Message);
+          this.toast.success(res.Message);
           this.cancel();
           this.dayService.itinenaryDaysResource.reload();
         },
@@ -79,7 +81,7 @@ export class ItineraryDay {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res: IItineraryRes) => {
-            alert(res.Message);
+            this.toast.success(res.Message);
             this.dayService.itinenaryDaysResource.reload();
           },
         });

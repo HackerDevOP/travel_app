@@ -23,7 +23,6 @@ export class UserService {
 
   userBasedEnquiry = computed(() => {
     const user = this.userByIdResource.value()?.Result;
-    console.log(user);
     return user;
   });
 

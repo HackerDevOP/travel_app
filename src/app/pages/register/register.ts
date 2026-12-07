@@ -6,6 +6,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ErrorMessage } from '../../shared/components/error-message/error-message';
+import { ToastService } from '../../core/services/toast/toaster-service';
 
 @Component({
   imports: [RouterLink, FormField, ErrorMessage],
@@ -15,6 +16,7 @@ import { ErrorMessage } from '../../shared/components/error-message/error-messag
 })
 export class Register {
   // services
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   protected registerService = inject(UserService);
   protected route = inject(Router);
@@ -33,12 +35,12 @@ export class Register {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res: IUserRes) => {
-            alert(res.Message);
+            this.toast.success(res.Message)
             this.route.navigate(['login']);
             this.registerModel.set(initUser);
           },
           error: (err: HttpErrorResponse) => {
-            alert(err.message);
+            this.toast.error(err.message)
           },
         });
     } else {
